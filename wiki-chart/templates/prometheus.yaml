@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "wiki-chart.fullname" . }}-prometheus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ include "wiki-chart.fullname" . }}-prometheus
+  template:
+    metadata:
+      labels:
+        app: {{ include "wiki-chart.fullname" . }}-prometheus
+    spec:
+      containers:
+        - name: prometheus
+          image: {{ .Values.prometheus.image }}
+          args:
+            - "--config.file=/etc/prometheus/prometheus.yml"
+          ports:
+            - containerPort: 9090
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "wiki-chart.fullname" . }}-prometheus-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "wiki-chart.fullname" . }}-prometheus
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ include "wiki-chart.fullname" . }}-prometheus
+  ports:
+    - name: http
+      port: 9090
+      targetPort: 9090
+

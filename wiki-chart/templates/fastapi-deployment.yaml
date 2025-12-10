@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "wiki-chart.fullname" . }}-fastapi
+spec:
+  replicas: {{ .Values.fastapi.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "wiki-chart.fullname" . }}-fastapi
+  template:
+    metadata:
+      labels:
+        app: {{ include "wiki-chart.fullname" . }}-fastapi
+    spec:
+      containers:
+        - name: fastapi
+          image: "{{ .Values.fastapi.image_name }}:{{ .Values.fastapi.image_tag }}"
+          imagePullPolicy: IfNotPresent   # 👈 ADD THIS LINE
+          ports:
+            - containerPort: {{ .Values.fastapi.service.port }}
+          env:
+            - name: DB_USER
+              value: {{ .Values.postgres.username | quote }}
+            - name: DB_PASSWORD
+              value: {{ .Values.postgres.password | quote }}
+            - name: DB_HOST
+              value: "{{ include "wiki-chart.fullname" . }}-postgres"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: {{ .Values.postgres.db | quote }}
+
